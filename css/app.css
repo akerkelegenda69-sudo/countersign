@@ -3,8 +3,10 @@
 @font-face{font-family:Onest;src:url(../fonts/onest-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-24F,U+1E00-1EFF,U+20B8}
 @font-face{font-family:Onest;src:url(../fonts/onest-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
 @font-face{font-family:Onest;src:url(../fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+460-48F,U+492-4AF,U+4B2-52F}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#12152b);--soft:light-dark(#f1f3fc,#1c2142);--ink:light-dark(#181b2e,#eceefb);--dim:light-dark(#555a75,#b0b6d6);--line:light-dark(#cfd4ea,#363d6b);--field:light-dark(#8188ab,#737bab);--blue:light-dark(#20308f,#a9b6ff);--on:light-dark(#fff,#12152b);--carbon:#20308f;--can:#ffd84d;--pink:light-dark(#f4b3c2,#7a3e50);--bad:light-dark(#b3123a,#ff9db2);--ok:light-dark(#17663f,#7fdcab);--warn:light-dark(#7a4b00,#ffd073)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Plain light colors first: browsers without light-dark() (before 2024) use these. */
+:root{--bg:#fff;--soft:#f1f3fc;--ink:#181b2e;--dim:#555a75;--line:#cfd4ea;--field:#8188ab;--blue:#20308f;--on:#fff;--carbon:#20308f;--can:#ffd84d;--pink:#f4b3c2;--bad:#b3123a;--ok:#17663f;--warn:#7a4b00;--banink:#181b2e}
+@supports(color:light-dark(red,blue)){:root{color-scheme:light dark;--bg:light-dark(#fff,#12152b);--soft:light-dark(#f1f3fc,#1c2142);--ink:light-dark(#181b2e,#eceefb);--dim:light-dark(#555a75,#b0b6d6);--line:light-dark(#cfd4ea,#363d6b);--field:light-dark(#8188ab,#737bab);--blue:light-dark(#20308f,#a9b6ff);--on:light-dark(#fff,#12152b);--carbon:#20308f;--can:#ffd84d;--pink:light-dark(#f4b3c2,#7a3e50);--bad:light-dark(#b3123a,#ff9db2);--ok:light-dark(#17663f,#7fdcab);--warn:light-dark(#7a4b00,#ffd073);--banink:light-dark(#181b2e,#fff)}}
+:root[data-theme=light]{color-scheme:light}@supports(color:light-dark(red,blue)){:root[data-theme=dark]{color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding:24px 0 96px}
@@ -21,7 +23,7 @@ nav{display:grid;gap:4px}nav a{display:flex;gap:11px;align-items:center;min-heig
 .local{margin-top:auto;font-size:14px;color:#d5dbff;padding:0 12px}
 main{padding:36px clamp(16px,4vw,52px) 88px;max-width:1240px}
 .loading{padding:60px 0;color:var(--dim)}
-.ban{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px clamp(16px,4vw,52px);background:var(--pink);color:light-dark(#181b2e,#fff);font-size:15px}.ban button{border-color:currentColor;color:inherit}.ban button:hover{background:#0002}.ban span{flex:1 1 300px}
+.ban{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px clamp(16px,4vw,52px);background:var(--pink);color:var(--banink);font-size:15px}.ban button{border-color:currentColor;color:inherit}.ban button:hover{background:#0002}.ban span{flex:1 1 300px}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:26px}.head p{color:var(--dim);margin-top:6px;max-width:62ch}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border-radius:6px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;text-align:center}
