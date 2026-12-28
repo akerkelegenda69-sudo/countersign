@@ -1,6 +1,6 @@
 /* Settings a team can change without touching the rest of the code. */
 window.COUNTERSIGN_CONFIG = {
-  version: '1.1.1',
+  version: '1.1.2',
   // Paste a link to your own form (for example a Google Form) to collect tester feedback centrally.
   // Must start with https://. Leave empty to use only the built-in copy and download options.
   feedbackUrl: '',
