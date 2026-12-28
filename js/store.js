@@ -55,6 +55,11 @@
   const MAX = 10 * 1024 * 1024;
   const sniff = b => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 ? 'image/png' : b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF ? 'image/jpeg' : b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 ? 'image/webp' : b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 ? 'application/pdf' : '';
   Store.sniff = sniff;
+  /* Some Safari versions refuse createImageBitmap options, so a normal image element is the second way. */
+  const openImage = async file => {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { /* try the other way */ }
+    const u = URL.createObjectURL(file), i = new Image(); i.src = u; try { await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  };
   /* The type comes from the file's content, not its name. Images are redrawn, which removes GPS and camera data. */
   Store.readFile = async file => {
     if (!file.size) throw new Error('\u201C' + file.name + '\u201D is empty');
@@ -65,10 +70,10 @@
       return { meta: { id: C.uid(), name, kind: 'doc', mime, size: file.size, w: 0, h: 0, caption: '', ok: false }, data: await file.arrayBuffer() };
     }
     if (file.size > 40 * 1024 * 1024) throw new Error('\u201C' + name + '\u201D is larger than 40 MB');
-    let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { throw new Error('\u201C' + name + '\u201D could not be opened as an image'); }
+    let bmp; try { bmp = await openImage(file); } catch (e) { throw new Error('\u201C' + name + '\u201D could not be opened as an image'); }
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.84)); if (!blob) throw new Error('\u201C' + name + '\u201D could not be processed');
     return { meta: { id: C.uid(), name, kind: 'photo', mime: 'image/jpeg', size: blob.size, w: c.width, h: c.height, caption: '', ok: false }, data: await blob.arrayBuffer() };
   };

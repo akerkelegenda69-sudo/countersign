@@ -244,7 +244,7 @@
 
   function headline(r) {
     const s = r.stats, out = [['Activities', fmtNum(s.count), r.from && r.to ? fmtRange(r.from, r.to) : '']];
-    const un = s.peopleUnknown ? 'not recorded for ' + plural(s.peopleUnknown, 'activity', 'activities') : s.estimate ? fmtNum(s.estimate) + ' of them estimated' : 'no estimates';
+    const un = [s.peopleUnknown && 'not recorded for ' + plural(s.peopleUnknown, 'activity', 'activities'), s.estimate && fmtNum(s.estimate) + ' of them estimated'].filter(Boolean).join(', ') || 'no estimates';
     out.push(['People at activities', s.peopleKnown ? fmtNum(s.people) : '\u2014', s.count ? un : '']);
     out.push(['Team member hours', s.hoursKnown ? fmtNum(s.hours) : '\u2014', s.count ? (s.hoursKnown === s.count ? 'members \u00D7 hours' : 'recorded for ' + s.hoursKnown + ' of ' + s.count) : '']);
     out.push(['With evidence', s.count ? s.withEvidence + ' of ' + s.count : '\u2014', s.count ? 'activities' : '']);
@@ -297,8 +297,10 @@
   const WM = { hundred: 100, thousand: 1000, million: 1000000 };
   function findNumbers(text) {
     const out = [], s = String(text || '');
-    const re = /(?<![\p{L}\p{N}])\d{1,3}(?:[, \u00A0\u202F]\d{3})+(?:\.\d+)?(?![\p{N}])|\d+(?:\.\d+)?/gu; let m;
+    // No lookbehind here: Safari before 16.4 cannot read it and the app would not start
+    const re = /\d{1,3}(?:[, \u00A0\u202F]\d{3})+(?:\.\d+)?(?![\p{N}])|\d+(?:\.\d+)?/gu; let m;
     while ((m = re.exec(s))) {
+      if (/[, \u00A0\u202F]/.test(m[0]) && /\p{L}$/u.test(s.slice(0, m.index))) { m[0] = /^\d+/.exec(m[0])[0]; re.lastIndex = m.index + m[0].length; }
       let value = Number(m[0].replace(/[, \u00A0\u202F]/g, '')), raw = m[0]; const tail = /^\s*(%|percent\b|k\b|thousand\b|million\b|hundred\b)/i.exec(s.slice(re.lastIndex));
       if (tail) { const k = tail[1].toLowerCase(); raw += tail[0]; if (k === '%' || k === 'percent') { out.push({ raw, value, pct: true, at: m.index }); continue; } value *= k === 'k' ? 1000 : WM[k]; }
       out.push({ raw, value, at: m.index });

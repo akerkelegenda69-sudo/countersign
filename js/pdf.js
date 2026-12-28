@@ -28,7 +28,7 @@
     font(10.5, false, [226, 230, 255]); doc.text(wrap([r.team.name, r.team.number && '#' + r.team.number, r.team.season].filter(Boolean).join('  \u00B7  ') || 'Team not named', CW)[0], M, y + 6);
     doc.text(T('Period: ' + (C.fmtRange(r.from, r.to) || 'all dates')), M, y + 21); y = hh + 20;
 
-    const hd = C.headline(r), cw = CW / 4; hd.forEach(([k, v, n], i) => { const x = M + i * cw; font(21, true, BLUE); doc.text(T(v), x, y + 18); font(10, true); doc.text(k, x, y + 34); font(10, false, GREY); doc.splitTextToSize(T(n), cw - 10).slice(0, 2).forEach((l, j) => doc.text(l, x, y + 47 + j * 12)); }); y += 72;
+    const hd = C.headline(r), cw = CW / 4; hd.forEach(([k, v, n], i) => { const x = M + i * cw; font(21, true, BLUE); doc.text(T(v), x, y + 18); font(10, true); doc.text(k, x, y + 34); font(10, false, GREY); doc.splitTextToSize(T(n), cw - 10).slice(0, 4).forEach((l, j) => doc.text(l, x, y + 47 + j * 12)); }); y += 60 + 12 * Math.max(1, ...hd.map(h => { font(10); return doc.splitTextToSize(T(h[2]), cw - 10).length; }));
     if (r.typesFiltered) para('Includes only: ' + r.typesFiltered.join(', ') + '.', { sz: 10, col: GREY });
     if (r.summary) { h2('Summary'); r.summary.split('\n').forEach(p => p.trim() ? para(p, { after: 4 }) : y += 4); para(C.SOURCE_NOTE[r.source], { sz: 10, col: GREY }); }
     const s = r.stats;
@@ -44,10 +44,12 @@
     for (const g of r.groups) {
       need(70); font(12, true, BLUE); doc.text(T(g.label), M, y + 11); doc.setDrawColor.apply(doc, LINE); doc.line(M, y + 17, W - M, y + 17); y += 25;
       for (const a of g.items) {
-        need(46); para(a.title, { sz: 11.5, bold: true, after: 0 });
+        // Keep a photo on the same page as its activity, when both fit on one page
+        const ps = r.photos ? a.files.filter(f => f.kind === 'photo' && f.ok && photos.has(f.id)).slice(0, 2) : [];
+        font(10.5); const lines = (r.details ? [a.description, a.result && 'Result: ' + a.result] : []).filter(Boolean).reduce((n, t) => n + wrap(t, CW).length, 0), block = 60 + lines * 15 + 215;
+        need(ps.length && block < BOT - M ? block : 46); para(a.title, { sz: 11.5, bold: true, after: 0 });
         para([C.fmtRange(a.date, a.endDate), a.location, r.groupBy === 'type' ? '' : C.typeLabel(a.type), a.people == null ? 'People not recorded' : C.plural(a.people, 'person', 'people') + (a.basis ? ' (' + C.BASIS_SHORT[a.basis] + ')' : '')].filter(Boolean).join('  \u00B7  '), { sz: 10, col: GREY, after: 3 });
         if (r.details && a.description) para(a.description, { after: 3 }); if (r.details && a.result) para('Result: ' + a.result, { after: 3 });
-        const ps = r.photos ? a.files.filter(f => f.kind === 'photo' && f.ok && photos.has(f.id)).slice(0, 2) : [];
         if (ps.length) {
           const bw = (CW - 12) / 2, dims = ps.map(f => { const p = doc.getImageProperties(photos.get(f.id)), k = Math.min(bw / p.width, 165 / p.height); return [p.width * k, p.height * k]; }), ph = Math.max(...dims.map(d => d[1]));
           font(10, false, GREY); const caps = ps.map(f => f.caption ? wrap(f.caption, bw).slice(0, 3) : []), capH = Math.max(...caps.map(c => c.length)) * 12;
